@@ -11,6 +11,14 @@ https://hedi-nutrition-5dvj7sdzsghjwkxfjeudpd.streamlit.app
 
 Le menu à gauche permet de passer de la fiche patient à la vue clinicien.
 
+### 2. Les 3 règles, en mots simples
+
+L'application propose, le diététicien décide.
+
+1. **Poids :** il a perdu plus de 5 % en 6 mois sans le vouloir, ou il est trop mince après 70 ans (IMC sous 22).
+2. **Alimentation :** il a moins d'appétit, ou du mal à mâcher.
+3. **Mobilité :** il est tombé dans les 6 derniers mois, ou il marche moins de 70 % de ses pas habituels.
+
 ### 3. Trouve les erreurs
 
 | Erreur | Pourquoi c'est faux | Correction |
@@ -31,6 +39,8 @@ Ce qui peut perdre ou ralentir :
 3. L'écriture est trop petite.
 
 Ce que j'ai changé : un bouton « Texte plus grand » et une question plus claire (« une semelle qui compte vos pas »).
+
+J'ai aussi ajouté, sous le numéro de dossier, le contact du secrétariat (numéro fictif).
 
 Ce que je changerais : faire remplir le numéro de dossier par l'accueil.
 

@@ -10,4 +10,6 @@ Ce qui peut perdre ou ralentir :
 
 Ce que j'ai changé : un bouton « Texte plus grand » et une question plus claire (« une semelle qui compte vos pas »).
 
+J'ai aussi ajouté, sous le numéro de dossier, le contact du secrétariat (numéro fictif).
+
 Ce que je changerais : faire remplir le numéro de dossier par l'accueil.

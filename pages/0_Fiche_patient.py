@@ -96,6 +96,7 @@ with st.form(f"fiche_{numero}_{id_corrige}", enter_to_submit=False):
         min_value=date(1900, 1, 1), max_value=date.today(),
     )
     fiche["dossier"] = texte("Numéro de dossier *", "dossier")
+    st.caption("Vous ne le connaissez pas ? Contactez le secrétariat : 00 000 000 (numéro fictif).")
     fiche["vit_avec"] = texte("Avec qui vivez-vous ?", "vit_avec")
     fiche["date_visite"] = jour("Date de la visite *", "date_visite", defaut=date.today())
 
