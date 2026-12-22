@@ -1,13 +1,13 @@
 # Essaie en vrai
 
-**Qui a testé :** (un proche, ou moi dans la peau de Hédi, 71 ans)
+**Testé par :** Firas Ben Achour. **Durée :** 5 minutes.
 
-**Durée :** 5 minutes
+Ce qui peut perdre ou ralentir :
 
-## Ce qui l'a perdu ou ralenti
-1.
-2.
-3.
+1. Le numéro de dossier est obligatoire, et mon père ne le connaît peut-être pas par cœur.
+2. Les mots « semelle connectée » ne sont pas clairs.
+3. L'écriture est trop petite.
 
-## Ce que j'ai changé, ou que je changerais
--
+Ce que j'ai changé : un bouton « Texte plus grand » et une question plus claire (« une semelle qui compte vos pas »).
+
+Ce que je changerais : faire remplir le numéro de dossier par l'accueil.

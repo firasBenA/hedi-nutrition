@@ -5,11 +5,36 @@ L'application propose des signaux, le diététicien décide.
 
 ## Rendu
 
-- Application en ligne (formulaire et vue clinicien) : https://hedi-nutrition-5dvj7sdzsghjwkxfjeudpd.streamlit.app
-- [Les règles en mots simples](rendu/1_regles.md)
-- [Trouve les erreurs](rendu/2_trouve_les_erreurs.md)
-- [Essaie en vrai](rendu/3_essaie_en_vrai.md)
-- [Journal de décisions](rendu/4_journal.md)
+### 1. Formulaire et vue clinicien
+
+https://hedi-nutrition-5dvj7sdzsghjwkxfjeudpd.streamlit.app
+
+Le menu à gauche permet de passer de la fiche patient à la vue clinicien.
+
+### 3. Trouve les erreurs
+
+| Erreur | Pourquoi c'est faux | Correction |
+|---|---|---|
+| L'ADN (ACTN3 XX) fixe 1,6 g de protéines par kg | La preuve est faible et on ne connaît pas l'état des reins. | Le diététicien fixe l'objectif après évaluation. |
+| Le nom, la date de naissance et le dossier sont enregistrés avec l'ADN | L'ADN est une donnée très sensible. | Ne pas enregistrer les gènes. |
+| Le plan alimentaire est envoyé directement au patient | Personne ne le vérifie. | Le diététicien le valide d'abord. |
+| Perdre 6 kg serait normal à son âge | Il a perdu 8 % sans le vouloir, et plus de 5 % en 6 mois est une alerte. | Signaler et chercher la cause. |
+
+### 4. Essaie en vrai
+
+**Testé par :** Firas Ben Achour. **Durée :** 5 minutes.
+
+Ce qui peut perdre ou ralentir :
+
+1. Le numéro de dossier est obligatoire, et mon père ne le connaît peut-être pas par cœur.
+2. Les mots « semelle connectée » ne sont pas clairs.
+3. L'écriture est trop petite.
+
+Ce que j'ai changé : un bouton « Texte plus grand » et une question plus claire (« une semelle qui compte vos pas »).
+
+Ce que je changerais : faire remplir le numéro de dossier par l'accueil.
+
+[Journal de décisions](rendu/4_journal.md)
 
 La version en ligne n'a pas de mot de passe : n'y saisir que des données inventées.
 Elle démarre avec la fiche fictive de Hédi et peut être effacée à tout redémarrage.
@@ -19,9 +44,6 @@ Elle démarre avec la fiche fictive de Hédi et peut être effacée à tout red�
     pip install -r requirements.txt
     streamlit run app.py
 
-## Lancer les tests
-
-    python -m pytest
 
 ## Règles
 

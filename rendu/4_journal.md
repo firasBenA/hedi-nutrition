@@ -1,18 +1,20 @@
 # Journal de décisions
 
-**D'abord.** J'ai fait critiquer mon plan et vérifier les chiffres avec le CSV.
-Mon alerte quotidienne sur les pas serait restée allumée 58 jours de suite : je
-l'ai retirée. J'ai ensuite construit le formulaire, les 3 règles, puis la vue
-clinicien. L'ADN n'entre dans aucune règle.
+**D'abord, le plan.** Je l'ai fait et critiqué avec Claude avant de coder, pour
+commencer par ce qui compte et éviter l'inutile. L'alerte quotidienne sur les
+pas serait restée allumée 58 jours de suite : je l'ai retirée.
 
-**Ce qui a changé en essayant.** Une erreur de saisie (2 chutes au lieu d'une)
-m'a conduit à ajouter un contrôle avec les données de la semelle. Les essais ont
-montré que « 68,5 » devenait « 685 » : la virgule est maintenant acceptée.
+**Ensuite, les règles.** J'ai choisi les 3 règles, vérifié les chiffres et lu
+quelques sources pour mieux les choisir. L'ADN n'entre dans aucune règle.
+
+**Puis le code.** J'ai développé avec Claude Code une première version en
+Streamlit, je l'ai testée, puis j'ai amélioré quelques points (saisie, cohérence
+de la fiche, vue clinicien).
 
 **Laissé de côté.** Connexion sécurisée, alertes entre deux visites, historique
 des corrections, machine learning.
 
-**Ensuite.** Tester avec des patients, faire valider les seuils par un
+**Après.** Tester avec des patients, faire valider les seuils par un
 diététicien, ajouter un questionnaire validé (MNA-SF) et un accès sécurisé.
 
 **Ce que je ne sais pas.** Si le seuil de 70 % est bon, si la vitesse mesurée
