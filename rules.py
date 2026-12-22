@@ -129,5 +129,46 @@ def regle_mobilite(fiche, resume_pas):
     return _resultat("Mobilité", PAS_DE_SIGNAL, informations)
 
 
+def verifier_coherence(fiche, chutes_csv=None):
+    """Réponses qui se contredisent. Ce ne sont pas des signaux : à vérifier avec le patient."""
+    alertes = []
+    declarees = fiche.get("nombre_chutes")
+    if fiche.get("chute_6_mois") == "Non":
+        declarees = 0
+    if chutes_csv is not None:
+        if declarees is not None and declarees != chutes_csv:
+            alertes.append(f"Chutes : {declarees} dans la fiche, {chutes_csv} dans le CSV de la semelle.")
+        if fiche.get("semelle") == "Non":
+            alertes.append("La fiche indique « pas de semelle », mais des données de pas existent.")
+
+    poids, avant = fiche.get("poids_kg"), fiche.get("poids_6_mois_kg")
+    if fiche.get("perte_non_voulue") == "Oui" and None not in (poids, avant) and poids >= avant:
+        alertes.append("Perte de poids déclarée, mais le poids n'a pas baissé.")
+    return alertes
+
+
+def a_verifier(regle, fiche):
+    """Pistes proposées au diététicien pour un signal. Il coche ce qu'il retient."""
+    if regle == "Poids":
+        return [
+            "Chercher la cause de la perte de poids",
+            "Faire une évaluation de la dénutrition (MNA-SF)",
+            "Contrôler le poids chaque semaine",
+        ]
+    if regle == "Alimentation":
+        pistes = []
+        if fiche.get("probleme_macher") == "Oui":
+            pistes += ["Orienter vers le dentiste", "Adapter la texture des aliments"]
+        if fiche.get("appetit") == "Moins qu'avant":
+            if fiche.get("depuis_quand_appetit") is None:
+                pistes.append("Demander depuis quand il mange moins")
+            pistes.append("Enrichir les repas et proposer des collations")
+        return pistes + ["Faire le point sur les boissons de la journée"]
+    pistes = []
+    if fiche.get("chute_6_mois") == "Oui" or (fiche.get("nombre_chutes") or 0) > 0:
+        pistes.append("Demander un avis médical après la chute (tension, médicaments)")
+    return pistes + ["Faire un test de marche sur 4 m", "Demander ce qui limite la marche"]
+
+
 def evaluer(fiche, resume_pas=None):
     return [regle_poids(fiche), regle_alimentation(fiche), regle_mobilite(fiche, resume_pas)]

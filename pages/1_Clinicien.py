@@ -5,8 +5,8 @@ import altair as alt
 import streamlit as st
 
 from database import COLONNES, enregistrer_decision, lire_decisions, lire_fiches
-from pipeline import HEURES_MIN, lire_pas, resumer_pas
-from rules import NON_EVALUE, SIGNAL, evaluer
+from pipeline import HEURES_MIN, compter_chutes, lire_pas, resumer_pas
+from rules import NON_EVALUE, SIGNAL, a_verifier, evaluer, verifier_coherence
 
 ACCEPTER = "Accepter"
 ECARTER = "Écarter"
@@ -14,6 +14,34 @@ ECARTER = "Écarter"
 
 def date_fr(texte):
     return date.fromisoformat(texte).strftime("%d/%m/%Y")
+
+
+def valeur(x, unite=""):
+    return "inconnu" if x is None else f"{x}{unite}"
+
+
+def resume_alimentaire(fiche):
+    """Ce que dit la fiche sur l'alimentation, sans estimation de grammes."""
+    proteines = {
+        "œufs": fiche["oeufs_semaine"],
+        "viande": fiche["viande_semaine"],
+        "poisson": fiche["poisson_semaine"],
+        "légumineuses": fiche["legumineuses_semaine"],
+    }
+    total = None if None in proteines.values() else sum(proteines.values())
+    colonnes = st.columns(3)
+    colonnes[0].metric("Repas par jour", valeur(fiche["repas_par_jour"]))
+    colonnes[1].metric("Protéines par semaine", valeur(total, " fois"))
+    colonnes[2].metric("Verres d'eau par jour", valeur(fiche["verres_eau_jour"]))
+    st.markdown(
+        "**Détail par semaine :** "
+        + ", ".join(f"{nom} {valeur(n)}" for nom, n in proteines.items())
+    )
+    st.markdown(
+        f"**Laitages par jour :** {valeur(fiche['produits_laitiers'])}  \n"
+        f"**Autres boissons :** {valeur(fiche['autres_boissons'])}  \n"
+        f"**Compléments :** {valeur(fiche['complements'])}"
+    )
 
 
 def graphique_pas(pas, date_visite, resume):
@@ -114,6 +142,13 @@ with st.expander("Voir toutes les réponses du formulaire"):
         }
     )
 
+chutes_csv = compter_chutes(pas_par_fiche[fiche_id], fiche["date_visite"])
+if incoherences := verifier_coherence(fiche, chutes_csv):
+    st.warning("**À vérifier avec le patient :**\n\n" + "\n".join(f"- {t}" for t in incoherences))
+
+st.subheader("Résumé alimentaire")
+resume_alimentaire(fiche)
+
 if pas_par_fiche[fiche_id] is not None:
     st.subheader("Pas jusqu'à la visite")
     st.altair_chart(graphique_pas(pas_par_fiche[fiche_id], fiche["date_visite"], resumes[fiche_id]))
@@ -136,7 +171,16 @@ with st.form(f"decision_{fiche_id}", enter_to_submit=False):
         if avant.get("raison") != resultat["raison"]:
             avant = {}  # le signal a changé : la décision est à reprendre
         options = [ACCEPTER, ECARTER]
+        deja_retenus = avant.get("retenus", [])
+        st.markdown(f"À vérifier ({regle}), cochez ce que vous retenez :")
+        retenus = [
+            piste for piste in a_verifier(regle, fiche)
+            if st.checkbox(
+                piste, value=piste in deja_retenus, key=f"piste_{fiche_id}_{regle}_{piste}"
+            )
+        ]
         choix[regle] = {
+            "retenus": retenus,
             "raison": resultat["raison"],
             "decision": st.radio(
                 f"Décision ({regle})", options, horizontal=True,

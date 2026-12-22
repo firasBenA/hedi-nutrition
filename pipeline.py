@@ -48,3 +48,14 @@ def resumer_pas(pas, date_visite):
         "jours_reference": len(reference),
         "jours_recents": len(recents),
     }
+
+
+def compter_chutes(pas, date_visite):
+    """Chutes notées dans le CSV des 6 mois avant la visite, ou None sans données."""
+    if pas is None:
+        return None
+    visite = pd.Timestamp(date_visite)
+    periode = pas["date"].between(visite - pd.DateOffset(months=6), visite)
+    if not periode.any():
+        return None
+    return int(pas.loc[periode, "event"].fillna("").str.contains("fall", case=False).sum())

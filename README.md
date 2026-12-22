@@ -54,8 +54,13 @@ résultat modifie vraiment les soins.
 ## Vue clinicien
 
 La liste des patients montre d'abord les fiches à traiter. Pour chaque fiche :
-les signaux avec leur raison, les pas jusqu'à la visite, puis la décision du
+un résumé alimentaire, des pistes « à vérifier » sous chaque signal (le
+diététicien coche celles qu'il retient), les signaux avec leur raison, les pas jusqu'à la visite, puis la décision du
 diététicien (accepter ou écarter, avec un motif si écarté, son nom et la date).
+
+Un contrôle de cohérence compare la fiche au CSV (nombre de chutes, semelle)
+et repère une perte de poids déclarée sans baisse de poids. Le CSV commence le
+01/09 : une chute plus ancienne n'y figure pas.
 
 Le bouton « Corriger cette fiche » rouvre le formulaire. Si les signaux
 changent, la fiche passe « à revoir ».

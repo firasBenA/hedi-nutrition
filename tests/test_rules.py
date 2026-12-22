@@ -1,9 +1,9 @@
 """Tests des 3 règles et du calcul des pas."""
 import pandas as pd
 
-from pipeline import lire_pas, resumer_pas
-from rules import (NON_EVALUE, PAS_DE_SIGNAL, SIGNAL, regle_alimentation,
-                   regle_mobilite, regle_poids)
+from pipeline import compter_chutes, lire_pas, resumer_pas
+from rules import (NON_EVALUE, PAS_DE_SIGNAL, SIGNAL, a_verifier, regle_alimentation,
+                   regle_mobilite, regle_poids, verifier_coherence)
 
 
 def fiche(**changements):
@@ -82,3 +82,20 @@ def test_duree_de_la_baisse_d_appetit():
     cas = fiche(appetit="Moins qu'avant", depuis_quand_appetit="2 semaines ou plus")
     assert "depuis 2 semaines ou plus" in regle_alimentation(cas)["raison"]
     assert "durée inconnue" in regle_alimentation(fiche(appetit="Moins qu'avant"))["raison"]
+
+
+def test_pistes_adaptees_a_la_fiche():
+    sans_douleur = a_verifier("Alimentation", fiche(appetit="Moins qu'avant"))
+    assert "Orienter vers le dentiste" not in sans_douleur
+    assert "Orienter vers le dentiste" in a_verifier("Alimentation", fiche(probleme_macher="Oui"))
+    assert not any("chute" in p for p in a_verifier("Mobilité", fiche()))
+
+
+def test_coherence_entre_fiche_et_csv():
+    chutes = compter_chutes(lire_pas("ZFC-0417"), "2026-11-25")
+    assert chutes == 1
+    cas = fiche(chute_6_mois="Oui", nombre_chutes=1)
+    assert verifier_coherence(cas, chutes) == []
+    assert "2 dans la fiche, 1 dans le CSV" in verifier_coherence({**cas, "nombre_chutes": 2}, chutes)[0]
+    assert verifier_coherence(fiche(), chutes)  # « Non », mais une chute dans le CSV
+    assert verifier_coherence(fiche(), None) == []  # sans CSV, rien à comparer
