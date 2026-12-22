@@ -4,13 +4,19 @@ from datetime import date
 import streamlit as st
 
 from database import FicheExistante, enregistrer_fiche, lire_fiches, modifier_fiche
+from saisie import convertir, normaliser_dossier
 
 INCONNU = "Je ne sais pas"
 
 
 # Fiche en cours de correction (choisie dans la vue clinicien), sinon vide.
+# L'identifiant est aussi dans l'adresse, pour survivre à une actualisation (F5).
+if "corriger_id" not in st.session_state and st.query_params.get("corriger", "").isdigit():
+    st.session_state["corriger_id"] = int(st.query_params["corriger"])
 id_corrige = st.session_state.get("corriger_id")
 ancienne = next((f for f in lire_fiches() if f["id"] == id_corrige), {})
+if ancienne:
+    st.query_params["corriger"] = str(id_corrige)
 
 
 def choix(question, champ, reponses=("Oui", "Non")):
@@ -22,17 +28,11 @@ def choix(question, champ, reponses=("Oui", "Non")):
     return None if reponse == INCONNU else reponse
 
 
-def nombre(question, champ, maximum):
-    return st.number_input(
-        question, min_value=0, max_value=maximum, value=ancienne.get(champ), step=1
-    )
-
-
-def mesure(question, champ, minimum, maximum):
-    return st.number_input(
-        question, min_value=minimum, max_value=maximum, value=ancienne.get(champ),
-        step=0.5, format="%.1f",
-    )
+def nombre(question, champ):
+    """Case libre : la virgule est acceptée, le contrôle se fait à l'enregistrement."""
+    avant = ancienne.get(champ)
+    valeur = "" if avant is None else f"{avant:g}".replace(".", ",")
+    return st.text_input(question, value=valeur).strip() or None
 
 
 def texte(question, champ):
@@ -59,6 +59,8 @@ def trouver_erreurs(fiche):
     naissance, visite = fiche["date_naissance"], fiche["date_visite"]
     if naissance and visite and naissance >= visite:
         erreurs.append("La date de naissance doit être avant la date de la visite.")
+    if visite and visite > date.today():
+        erreurs.append("La date de la visite ne peut pas être dans le futur.")
     if fiche["chute_6_mois"] == "Non" and fiche["nombre_chutes"]:
         erreurs.append("Vous avez répondu « Non » pour la chute, mais indiqué un nombre de chutes.")
     if fiche["chute_6_mois"] == "Oui" and fiche["nombre_chutes"] == 0:
@@ -81,6 +83,7 @@ if ancienne:
     st.warning(f"Correction de la fiche de {ancienne['nom']} ({ancienne['dossier']}).")
     if st.button("Annuler la correction"):
         del st.session_state["corriger_id"]
+        st.query_params.clear()
         st.switch_page("pages/1_Clinicien.py")
 
 with st.form(f"fiche_{numero}_{id_corrige}", enter_to_submit=False):
@@ -97,25 +100,25 @@ with st.form(f"fiche_{numero}_{id_corrige}", enter_to_submit=False):
     fiche["date_visite"] = jour("Date de la visite *", "date_visite", defaut=date.today())
 
     st.header("2. Corps")
-    fiche["taille_cm"] = mesure("Taille (cm)", "taille_cm", 100.0, 230.0)
-    fiche["poids_kg"] = mesure("Poids aujourd'hui (kg)", "poids_kg", 25.0, 300.0)
-    fiche["poids_6_mois_kg"] = mesure("Poids il y a 6 mois (kg)", "poids_6_mois_kg", 25.0, 300.0)
+    fiche["taille_cm"] = nombre("Taille (cm)", "taille_cm")
+    fiche["poids_kg"] = nombre("Poids aujourd'hui (kg)", "poids_kg")
+    fiche["poids_6_mois_kg"] = nombre("Poids il y a 6 mois (kg)", "poids_6_mois_kg")
     fiche["perte_non_voulue"] = choix("Avez-vous perdu du poids sans le vouloir ?", "perte_non_voulue")
 
     st.header("3. Alimentation")
-    fiche["repas_par_jour"] = nombre("Repas par jour", "repas_par_jour", 10)
+    fiche["repas_par_jour"] = nombre("Repas par jour", "repas_par_jour")
     fiche["appetit"] = choix("Votre appétit", "appetit", ("Normal", "Moins qu'avant"))
     fiche["depuis_quand_appetit"] = choix(
         "Si vous mangez moins qu'avant, depuis quand ?", "depuis_quand_appetit",
         ("Moins de 2 semaines", "2 semaines ou plus"),
     )
     st.write("**Combien de fois par semaine mangez-vous :**")
-    fiche["oeufs_semaine"] = nombre("Œufs", "oeufs_semaine", 50)
-    fiche["viande_semaine"] = nombre("Viande", "viande_semaine", 50)
-    fiche["poisson_semaine"] = nombre("Poisson", "poisson_semaine", 50)
-    fiche["legumineuses_semaine"] = nombre("Lentilles, haricots, pois chiches", "legumineuses_semaine", 50)
+    fiche["oeufs_semaine"] = nombre("Œufs", "oeufs_semaine")
+    fiche["viande_semaine"] = nombre("Viande", "viande_semaine")
+    fiche["poisson_semaine"] = nombre("Poisson", "poisson_semaine")
+    fiche["legumineuses_semaine"] = nombre("Lentilles, haricots, pois chiches", "legumineuses_semaine")
     fiche["produits_laitiers"] = texte("Produits laitiers par jour (exemple : 1 yaourt)", "produits_laitiers")
-    fiche["verres_eau_jour"] = nombre("Verres d'eau par jour", "verres_eau_jour", 30)
+    fiche["verres_eau_jour"] = nombre("Verres d'eau par jour", "verres_eau_jour")
     fiche["autres_boissons"] = texte(
         "Autres boissons par jour (thé, café, lait, soupe)", "autres_boissons"
     )
@@ -126,7 +129,7 @@ with st.form(f"fiche_{numero}_{id_corrige}", enter_to_submit=False):
     st.header("4. Activité et santé")
     fiche["marche"] = texte("Comment marchez-vous en ce moment ?", "marche")
     fiche["chute_6_mois"] = choix("Êtes-vous tombé dans les 6 derniers mois ?", "chute_6_mois")
-    fiche["nombre_chutes"] = nombre("Si oui, combien de fois ?", "nombre_chutes", 100)
+    fiche["nombre_chutes"] = nombre("Si oui, combien de fois ?", "nombre_chutes")
     fiche["semelle"] = choix("Utilisez-vous une semelle connectée ?", "semelle")
     fiche["medicaments"] = texte("Médicaments", "medicaments")
     fiche["sorties"] = texte("Temps passé dehors, à la lumière du jour", "sorties")
@@ -137,7 +140,8 @@ with st.form(f"fiche_{numero}_{id_corrige}", enter_to_submit=False):
     )
 
 if envoye:
-    erreurs = trouver_erreurs(fiche)
+    fiche["dossier"] = normaliser_dossier(fiche["dossier"])
+    erreurs = convertir(fiche) + trouver_erreurs(fiche)
     if erreurs:
         for erreur in erreurs:
             st.error(erreur)
@@ -155,6 +159,7 @@ if envoye:
             st.session_state["numero_formulaire"] += 1
             if ancienne:
                 del st.session_state["corriger_id"]
+                st.query_params.clear()
                 st.session_state["fiche_ouverte"] = id_corrige
                 st.session_state["message"] = "Fiche corrigée. Vérifiez les signaux."
                 st.switch_page("pages/1_Clinicien.py")

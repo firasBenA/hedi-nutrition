@@ -67,6 +67,9 @@ changent, la fiche passe « à revoir ».
 
 ## Limites
 
+- Sans donnée de semelle et sans chute, la mobilité reste « non évalué » : on
+  ne peut pas dire que la marche va bien.
+- Actualiser la page efface ce qui a été tapé et pas encore enregistré.
 - Pas de connexion ni de chiffrement : à ne pas utiliser avec de vraies données.
 - Une correction remplace les réponses, sans historique.
 - Une nouvelle décision remplace l'ancienne, sans historique.

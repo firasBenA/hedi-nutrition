@@ -114,7 +114,7 @@ def regle_mobilite(fiche, resume_pas):
         informations.append("pas de chute")
 
     if resume_pas is None:
-        inconnus.append("pas non évalués (données absentes ou insuffisantes)")
+        inconnus.append("nombre de pas non évalué : pas de données de semelle exploitables pour ce dossier")
     else:
         texte = (
             f"pas à {resume_pas['ratio'] * 100:.0f} % de la référence "
@@ -144,6 +144,8 @@ def verifier_coherence(fiche, chutes_csv=None):
     poids, avant = fiche.get("poids_kg"), fiche.get("poids_6_mois_kg")
     if fiche.get("perte_non_voulue") == "Oui" and None not in (poids, avant) and poids >= avant:
         alertes.append("Perte de poids déclarée, mais le poids n'a pas baissé.")
+    if None not in (poids, avant) and abs(poids - avant) > 0.3 * avant:
+        alertes.append("Le poids a changé de plus de 30 % en 6 mois : vérifiez les deux valeurs.")
     return alertes
 
 

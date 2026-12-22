@@ -3,6 +3,8 @@ from pathlib import Path
 
 import pandas as pd
 
+from saisie import normaliser_dossier
+
 DONNEES = Path(__file__).parent / "data"
 FICHIERS = {"ZFC-0417": "hedi_daily_steps.csv"}  # un fichier de pas par dossier
 
@@ -15,7 +17,7 @@ MIN_JOURS_RECENTS = 7     # jours valides nécessaires sur cette période
 
 def lire_pas(dossier):
     """Renvoie les données de pas du dossier, ou None s'il n'y en a pas."""
-    fichier = FICHIERS.get(dossier)
+    fichier = FICHIERS.get(normaliser_dossier(dossier))
     if fichier is None:
         return None
     return pd.read_csv(DONNEES / fichier, parse_dates=["date"])
