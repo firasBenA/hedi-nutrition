@@ -3,6 +3,17 @@
 Exercice avec une personne et des données inventées.
 L'application propose des signaux, le diététicien décide.
 
+## Rendu
+
+- Application en ligne (formulaire et vue clinicien) : https://hedi-nutrition-5dvj7sdzsghjwkxfjeudpd.streamlit.app
+- [Les règles en mots simples](rendu/1_regles.md)
+- [Trouve les erreurs](rendu/2_trouve_les_erreurs.md)
+- [Essaie en vrai](rendu/3_essaie_en_vrai.md)
+- [Journal de décisions](rendu/4_journal.md)
+
+La version en ligne n'a pas de mot de passe : n'y saisir que des données inventées.
+Elle démarre avec la fiche fictive de Hédi et peut être effacée à tout redémarrage.
+
 ## Lancer l'application
 
     pip install -r requirements.txt

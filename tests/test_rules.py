@@ -99,3 +99,11 @@ def test_coherence_entre_fiche_et_csv():
     assert "2 dans la fiche, 1 dans le CSV" in verifier_coherence({**cas, "nombre_chutes": 2}, chutes)[0]
     assert verifier_coherence(fiche(), chutes)  # « Non », mais une chute dans le CSV
     assert verifier_coherence(fiche(), None) == []  # sans CSV, rien à comparer
+
+
+def test_la_fiche_de_demonstration_declenche_les_3_signaux():
+    from demo import FICHE_HEDI
+    from rules import evaluer
+
+    resultats = evaluer(FICHE_HEDI, resumer_pas(lire_pas("ZFC-0417"), "2026-11-25"))
+    assert [r["statut"] for r in resultats] == [SIGNAL] * 3
