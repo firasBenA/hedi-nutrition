@@ -1,0 +1,84 @@
+"""Tests des 3 règles et du calcul des pas."""
+import pandas as pd
+
+from pipeline import lire_pas, resumer_pas
+from rules import (NON_EVALUE, PAS_DE_SIGNAL, SIGNAL, regle_alimentation,
+                   regle_mobilite, regle_poids)
+
+
+def fiche(**changements):
+    """Un patient sans problème, que chaque test modifie."""
+    base = {
+        "date_naissance": "1955-03-14", "date_visite": "2026-11-25",
+        "taille_cm": 172.0, "poids_kg": 74.0, "poids_6_mois_kg": 74.0,
+        "perte_non_voulue": "Non", "appetit": "Normal", "probleme_macher": "Non",
+        "repas_par_jour": 3, "chute_6_mois": "Non", "nombre_chutes": None,
+    }
+    return {**base, **changements}
+
+
+def resume(ratio):
+    return {"ratio": ratio, "recent": 5000 * ratio, "reference": 5000}
+
+
+def test_patient_sans_probleme():
+    assert regle_poids(fiche())["statut"] == PAS_DE_SIGNAL
+    assert regle_alimentation(fiche())["statut"] == PAS_DE_SIGNAL
+    assert regle_mobilite(fiche(), resume(1.0))["statut"] == PAS_DE_SIGNAL
+
+
+def test_perte_de_5_pour_cent_pile_ne_signale_pas():
+    cas = fiche(poids_6_mois_kg=80.0, poids_kg=76.0, perte_non_voulue="Oui")
+    assert regle_poids(cas)["statut"] == PAS_DE_SIGNAL
+    assert regle_poids({**cas, "poids_kg": 75.9})["statut"] == SIGNAL
+
+
+def test_perte_voulue_ne_signale_pas():
+    cas = fiche(poids_6_mois_kg=90.0, poids_kg=80.0, perte_non_voulue="Non")
+    assert regle_poids(cas)["statut"] == PAS_DE_SIGNAL
+
+
+def test_imc_22_et_age():
+    cas = fiche(taille_cm=200.0, poids_kg=88.0, poids_6_mois_kg=88.0)
+    assert regle_poids(cas)["statut"] == PAS_DE_SIGNAL
+    assert regle_poids({**cas, "poids_kg": 87.9})["statut"] == SIGNAL
+    plus_jeune = {**cas, "poids_kg": 80.0, "poids_6_mois_kg": 80.0, "date_naissance": "1956-11-26"}
+    assert regle_poids(plus_jeune)["statut"] == PAS_DE_SIGNAL  # 69 ans
+
+
+def test_donnee_absente_donne_non_evalue():
+    assert regle_poids(fiche(poids_kg=None))["statut"] == NON_EVALUE
+    assert regle_alimentation(fiche(appetit=None))["statut"] == NON_EVALUE
+    assert regle_mobilite(fiche(), None)["statut"] == NON_EVALUE
+
+
+def test_un_probleme_connu_signale_meme_si_le_reste_manque():
+    assert regle_alimentation(fiche(appetit=None, probleme_macher="Oui"))["statut"] == SIGNAL
+    assert regle_mobilite(fiche(chute_6_mois="Oui"), None)["statut"] == SIGNAL
+
+
+def test_seuil_des_pas():
+    assert regle_mobilite(fiche(), resume(0.70))["statut"] == PAS_DE_SIGNAL
+    assert regle_mobilite(fiche(), resume(0.699))["statut"] == SIGNAL
+
+
+def test_jours_non_portes_ignores():
+    dates = pd.date_range("2026-09-01", "2026-10-31")
+    pas = pd.DataFrame({"date": dates, "insole_worn_h": 12.0, "steps": 4000.0})
+    pas.loc[pas.index[-3:], ["insole_worn_h", "steps"]] = [0, None]
+    pas.loc[pas.index[-4], ["insole_worn_h", "steps"]] = [3, 500]
+    assert resumer_pas(pas, "2026-10-31")["ratio"] == 1.0
+    assert resumer_pas(pas, "2026-09-30") is None  # chevauche la référence
+
+
+def test_donnees_de_hedi():
+    bilan = resumer_pas(lire_pas("ZFC-0417"), "2026-11-25")
+    assert round(bilan["reference"]) == 4657
+    assert round(bilan["recent"]) == 2890
+    assert bilan["jours_recents"] == 13
+
+
+def test_duree_de_la_baisse_d_appetit():
+    cas = fiche(appetit="Moins qu'avant", depuis_quand_appetit="2 semaines ou plus")
+    assert "depuis 2 semaines ou plus" in regle_alimentation(cas)["raison"]
+    assert "durée inconnue" in regle_alimentation(fiche(appetit="Moins qu'avant"))["raison"]
