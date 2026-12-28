@@ -13,6 +13,8 @@ PERTE_MAX_POURCENT = 5  # perte non voulue en 6 mois (critère GLIM)
 IMC_MIN = 22            # à partir de 70 ans (critère GLIM)
 AGE_SENIOR = 70
 SEUIL_PAS = 0.70        # choix personnel, sans source
+PROTEINES_MIN = 7       # prises par semaine ; seuil provisoire, à valider
+CHAMPS_PROTEINES = ("oeufs_semaine", "viande_semaine", "poisson_semaine", "legumineuses_semaine")
 
 
 def _resultat(regle, statut, raisons):
@@ -72,6 +74,12 @@ def regle_poids(fiche):
     return _resultat("Poids", PAS_DE_SIGNAL, informations)
 
 
+def total_proteines(fiche):
+    """(prises connues par semaine, True si les 4 réponses sont remplies)."""
+    valeurs = [fiche.get(champ) for champ in CHAMPS_PROTEINES]
+    return sum(v for v in valeurs if v is not None), None not in valeurs
+
+
 def regle_alimentation(fiche):
     appetit = fiche.get("appetit")
     macher = fiche.get("probleme_macher")
@@ -90,6 +98,13 @@ def regle_alimentation(fiche):
         signaux.append("problème pour mâcher" + (f" ({detail})" if detail else ""))
     elif macher is None:
         inconnus.append("mastication inconnue")
+    total, complet = total_proteines(fiche)
+    if total < PROTEINES_MIN:
+        # Avec une réponse manquante, le vrai total peut dépasser le seuil.
+        if complet:
+            signaux.append(f"protéines {total} fois par semaine (moins de {PROTEINES_MIN})")
+        else:
+            inconnus.append("protéines : réponses incomplètes")
 
     repas = fiche.get("repas_par_jour")
     contexte = [] if repas is None else [f"{repas} repas par jour"]
@@ -97,7 +112,7 @@ def regle_alimentation(fiche):
         return _resultat("Alimentation", SIGNAL, signaux + contexte)
     if inconnus:
         return _resultat("Alimentation", NON_EVALUE, inconnus + contexte)
-    return _resultat("Alimentation", PAS_DE_SIGNAL, ["appétit normal, mastication sans problème"] + contexte)
+    return _resultat("Alimentation", PAS_DE_SIGNAL, ["appétit normal, mastication sans problème, protéines suffisantes en fréquence"] + contexte)
 
 
 def regle_mobilite(fiche, resume_pas):
@@ -165,6 +180,9 @@ def a_verifier(regle, fiche):
             if fiche.get("depuis_quand_appetit") is None:
                 pistes.append("Demander depuis quand il mange moins")
             pistes.append("Enrichir les repas et proposer des collations")
+        total, complet = total_proteines(fiche)
+        if complet and total < PROTEINES_MIN:
+            pistes.append("Estimer l'apport en protéines et vérifier la fonction rénale avec le médecin")
         return pistes + ["Faire le point sur les boissons de la journée"]
     pistes = []
     if fiche.get("chute_6_mois") == "Oui" or (fiche.get("nombre_chutes") or 0) > 0:

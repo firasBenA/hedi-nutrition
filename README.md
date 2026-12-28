@@ -16,7 +16,7 @@ Le menu à gauche permet de passer de la fiche patient à la vue clinicien.
 L'application propose, le diététicien décide.
 
 1. **Poids :** il a perdu plus de 5 % en 6 mois sans le vouloir, ou il est trop mince après 70 ans (IMC sous 22).
-2. **Alimentation :** il a moins d'appétit, ou du mal à mâcher.
+2. **Alimentation :** il a moins d'appétit, ou du mal à mâcher, ou il mange des protéines moins de 7 fois par semaine.
 3. **Mobilité :** il est tombé dans les 6 derniers mois, ou il marche moins de 70 % de ses pas habituels.
 
 ### 3. Trouve les erreurs
@@ -62,7 +62,7 @@ Chaque règle répond « signal », « pas de signal » ou « non évalué », a
 | Règle | Signal si | Origine |
 |---|---|---|
 | Poids | Perte non voulue > 5 % en 6 mois, ou IMC < 22 à partir de 70 ans | Critères GLIM |
-| Alimentation | Appétit diminué, ou problème pour mâcher | Causes connues d'un apport réduit |
+| Alimentation | Appétit diminué, problème pour mâcher, ou moins de 7 prises de protéines par semaine | Causes connues d'un apport réduit ; le seuil de 7 est provisoire |
 | Mobilité | Chute dans les 6 mois, ou pas < 70 % de la référence | Choix personnel |
 
 Une donnée absente ne vaut jamais « tout va bien » : sans signal connu, la règle
@@ -70,7 +70,9 @@ répond « non évalué ».
 
 Pas : jours portés au moins 8 h ; référence sur les 30 premiers jours ;
 comparaison sur les 14 jours avant la visite (au moins 7 jours valides).
-Ces durées et le seuil de 70 % sont des choix personnels, non validés.
+Ces durées, le seuil de 70 % et le seuil de 7 prises de protéines sont des choix personnels, non validés.
+Les protéines comptées sont les œufs, la viande, le poisson et les légumineuses, pas les laitages.
+La règle des protéines a été ajoutée le 28/12/2026, après le retour sur le cas.
 
 Un signal n'est pas un diagnostic : GLIM demande un dépistage et une évaluation.
 

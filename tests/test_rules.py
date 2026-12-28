@@ -13,6 +13,7 @@ def fiche(**changements):
         "taille_cm": 172.0, "poids_kg": 74.0, "poids_6_mois_kg": 74.0,
         "perte_non_voulue": "Non", "appetit": "Normal", "probleme_macher": "Non",
         "repas_par_jour": 3, "chute_6_mois": "Non", "nombre_chutes": None,
+        "oeufs_semaine": 3, "viande_semaine": 2, "poisson_semaine": 1, "legumineuses_semaine": 2,
     }
     return {**base, **changements}
 
@@ -107,3 +108,20 @@ def test_la_fiche_de_demonstration_declenche_les_3_signaux():
 
     resultats = evaluer(FICHE_HEDI, resumer_pas(lire_pas("ZFC-0417"), "2026-11-25"))
     assert [r["statut"] for r in resultats] == [SIGNAL] * 3
+
+
+def test_sans_proteines_signale_meme_si_appetit_et_mastication_vont_bien():
+    zero = fiche(oeufs_semaine=0, viande_semaine=0, poisson_semaine=0, legumineuses_semaine=0)
+    assert regle_alimentation(zero)["statut"] == SIGNAL
+    assert any("protéines" in p for p in a_verifier("Alimentation", zero))
+
+
+def test_seuil_des_proteines():
+    sept = fiche(oeufs_semaine=3, viande_semaine=2, poisson_semaine=0, legumineuses_semaine=2)
+    assert regle_alimentation(sept)["statut"] == PAS_DE_SIGNAL
+    assert regle_alimentation({**sept, "legumineuses_semaine": 1})["statut"] == SIGNAL
+
+
+def test_proteines_incompletes():
+    assert regle_alimentation(fiche(viande_semaine=None, oeufs_semaine=0))["statut"] == NON_EVALUE
+    assert regle_alimentation(fiche(viande_semaine=None, oeufs_semaine=7))["statut"] == PAS_DE_SIGNAL
